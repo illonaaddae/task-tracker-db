@@ -26,8 +26,8 @@ app.use(errorHandler);
 const port = process.env.PORT || 3000;
 
 async function start() {
-  if (!process.env.API_TOKEN) {
-    throw new Error('API_TOKEN must be set (see .env.example)');
+  if (!process.env.API_TOKEN || process.env.API_TOKEN.length < 32) {
+    throw new Error('API_TOKEN must be set to at least 32 characters (see .env.example)');
   }
   await connectDB();
   await sequelize.sync();
