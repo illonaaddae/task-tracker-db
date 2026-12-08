@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # Manual smoke tests for the Task Tracker API.
-# Usage: ./tests/manual-tests.sh
+# Usage: API_TOKEN=<token from .env> ./tests/manual-tests.sh
 # Requires the server to be running on http://localhost:3000.
 
 set -u
 
 BASE="http://localhost:3000"
 H_JSON="Content-Type: application/json"
+TOKEN="${API_TOKEN:?Set API_TOKEN to the value in .env}"
+H_AUTH="Authorization: Bearer $TOKEN"
 
 hr() { printf '\n----------------------------------------\n'; }
 
@@ -15,7 +17,7 @@ run() {
   hr
   echo "# $label"
   echo "$ curl $*"
-  curl -sS -w "\n[HTTP %{http_code}]\n" "$@"
+  curl -sS -w "\n[HTTP %{http_code}]\n" -H "$H_AUTH" "$@"
 }
 
 run "Healthcheck — GET /health" \
@@ -80,6 +82,14 @@ run "5c. DELETE /api/tasks/abc — invalid id → 400" \
 
 run "1c. GET /api/tasks (after delete)" \
   "$BASE/api/tasks"
+
+hr
+echo "# DELETE /api/tasks/1 — no token → 401"
+curl -sS -w "\n[HTTP %{http_code}]\n" -X DELETE "$BASE/api/tasks/1"
+
+hr
+echo "# GET /api/tasks — wrong token → 401"
+curl -sS -w "\n[HTTP %{http_code}]\n" -H "Authorization: Bearer wrong" "$BASE/api/tasks"
 
 run "Unknown route → 404 JSON envelope" \
   "$BASE/api/does-not-exist"

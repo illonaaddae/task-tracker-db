@@ -38,6 +38,7 @@ Edit `.env`:
 | Variable       | Description                        | Default     |
 | -------------- | ---------------------------------- | ----------- |
 | `PORT`         | HTTP port the server listens on    | `3000`      |
+| `API_TOKEN`    | Bearer token required on `/api/tasks` | *(required)*|
 | `DB_HOST`      | MySQL host                         | `localhost` |
 | `DB_PORT`      | MySQL port                         | `3306`      |
 | `DB_NAME`      | Database name                      | `task_tracker_db` |
@@ -69,6 +70,8 @@ Server running on http://localhost:3000
 ## Endpoints
 
 Base path: `/api/tasks`
+
+All `/api/tasks` routes require `Authorization: Bearer <API_TOKEN>`. Missing or wrong tokens get `401`. `/health` is public.
 
 | # | Method   | Path             | Body                      | Success       | Errors                             |
 | - | -------- | ---------------- | ------------------------- | ------------- | ---------------------------------- |
