@@ -8,7 +8,6 @@ set -u
 BASE="http://localhost:3000"
 H_JSON="Content-Type: application/json"
 TOKEN="${API_TOKEN:?Set API_TOKEN to the value in .env}"
-H_AUTH="Authorization: Bearer $TOKEN"
 
 hr() { printf '\n----------------------------------------\n'; }
 
@@ -17,7 +16,7 @@ run() {
   hr
   echo "# $label"
   echo "$ curl $*"
-  curl -sS -w "\n[HTTP %{http_code}]\n" -H "$H_AUTH" "$@"
+  curl -sS -w "\n[HTTP %{http_code}]\n" -H @<(printf 'Authorization: Bearer %s\n' "$TOKEN") "$@"
 }
 
 run "Healthcheck — GET /health" \
